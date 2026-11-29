@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOVAZZ CLUB - DATA RSS</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{background:#0f0f0f;color:#fff;padding-bottom:40px}
+.header{background:#000;display:flex;align-items:center;gap:10px;padding:14px 12px;border-bottom:2px solid #ff2d55}
+.header img{width:100px;height:100px;object-fit:contain;flex-shrink:0}
+.header h1{font-family:'Chakra Petch',sans-serif;font-size:26px;font-weight:700;white-space:nowrap}
+.header h1 span{color:#ff2d2d}
+.header p{font-size:10px;color:#aaa;letter-spacing:1.5px}
+.wrap{padding:14px;max-width:700px;margin:auto}
+.card{background:#1a1a22;border-radius:16px;padding:16px;border:1px solid #333;overflow:hidden}
+.card h2{font-family:'Chakra Petch',sans-serif;font-size:19px;color:#ff2d2d;margin-bottom:12px}
+.search{width:100%;background:#0f0f0f;border:1px solid #444;color:#fff;padding:12px;border-radius:10px;margin-bottom:12px;outline:none}
+.filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filter button{background:#26262f;color:#fff;border:1px solid #444;padding:9px 16px;border-radius:20px;font-weight:700;cursor:pointer;font-size:13px}
+.filter button.active{background:#ff2d2d;border-color:#ff2d2d}
+.filter button.empty{opacity:.45}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:600px}
+th{background:#ff2d2d;padding:10px;text-align:left;font-family:'Chakra Petch',sans-serif;white-space:nowrap}
+td{padding:10px;border-bottom:1px solid #333;white-space:nowrap}
+.count{font-size:13px;color:#aaa;margin-bottom:10px}
+  .marquee{position:fixed;bottom:0;left:0;right:0;background:#000;color:#fff;overflow:hidden;white-space:nowrap;z-index:999;padding:10px 0;border-top:2px solid #ff2d55;font-size:13px}
+.marquee span{display:inline-block;padding-left:100%;animation:jalan 25s linear infinite}
+@keyframes jalan{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+</style>
+</head>
+<body>
+<div class="header">
+<img src="https://i.ibb.co.com/Mx4BpSnS/IMG-20261128-WA0000.jpg">
+<div><h1>MOVAZZ <span>CLUB</span></h1><p>DATA RSS - WORKER FARM</p></div>
+</div>
+
+<div class="wrap">
+<div class="card">
+<h2>📊 DATA RSS</h2>
+<input class="search" id="search" placeholder="🔍 Cari Nick..." oninput="render()">
+<div class="filter" id="filterBtn"></div>
+<div class="count" id="count">Loading...</div>
+<div class="table-wrap">
+<table><thead><tr><th>#</th><th>NICK</th><th>FOOD</th><th>WOOD</th><th>STONE</th><th>GOLD</th><th>FWSG</th><th>HARGA</th><th>PAJAK</th><th>TOTAL</th></tr></thead>
+<tbody id="list"><tr><td colspan="10" style="text-align:center;padding:20px;color:#aaa">⏳ Sabar Sek yo Lek...</td></tr></tbody></table>
+</div>
+<p id="hargaInfo" style="font-size:12px;color:#888;text-align:center;margin-top:12px">Harga setiap KD tertera di deskripsi grup</p>
+</div>
+</div>
+
+<script>
+const SHEET_ID = '1AJHGV_WlUhpk29DS5Qt2nD_DH0ose1oY78_j_Hc6I2k';
+const SHEET_NAME = 'Sheet1';
+
+// ============ EDIT HARGA DI SINI AJA BRO ============
+// Ganti tulisan di dalam ' ' sesuai harga per KD lu
+const HARGA_KD = {
+  '1092': 'FOOD:50K WOOD:50K STONE:50K GOLD:75K   Harga Setiap 1B',
+  '3888': 'FOOD:70K WOOD:70K STONE:80K GOLD:100K  Harga Setiap 1B',
+  '3455': 'ZERO',
+  '2376': 'ZERO',
+  '1045': 'ZERO'
+};
+// ==================================================
+
+let allData = [];
+let allKDs = [];
+let activeKD = '1092';
+
+async function load(){
+  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${SHEET_NAME}`;
+  try{
+    const res = await fetch(url);
+    const txt = await res.text();
+    const json = JSON.parse(txt.substr(47).slice(0,-2));
+    // A=KD B=NICK C=FOOD D=WOOD E=STONE F=GOLD G=FWSG H=HARGA I=PAJAK J=TOTAL
+    const rows = json.table.rows;
+    allData = [];
+    allKDs = [];
+    rows.forEach(r=>{
+          const c = r.c;
+      const kd = c[0]?.v ? String(c[0].v).trim() : '';
+      if(!kd) return;
+      if(!allKDs.includes(kd)) allKDs.push(kd);
+      const nick = c[1]?.v || '';
+      if(!nick) return;
+            allData.push({
+        kd, nick,
+        food: c[2]?.v ?? '',
+        wood: c[3]?.v ?? '',
+        stone: c[4]?.v ?? '',
+        gold: c[5]?.v ?? '',
+        fwsg: c[6]?.v ?? '',
+        harga: c[7]?.v ?? '',
+        pajak: c[8]?.v ?? '',
+        total: c[9]?.v ?? ''
+      });
+    });
+    buildFilter(); render();
+    document.getElementById('hargaInfo').innerText = HARGA_KD[activeKD] || 'Harga setiap KD tertera di deskripsi grup';
+  }catch(e){
+    document.getElementById('list').innerHTML = '<tr><td colspan="10" style="text-align:center;color:#ff5555">Gagal load Sheet</td></tr>';
+    buildFilter();
+  }
+}
+function buildFilter(){
+  let ordered = [...allKDs];
+  while(ordered.length < 5) ordered.push('');
+  ordered = ordered.slice(0,5);
+  document.getElementById('filterBtn').innerHTML = ordered.map(kd=>{
+    if(!kd) return `<button class="empty" disabled>KD -</button>`;
+    return `<button class="${kd===activeKD?'active':''}" onclick="setKD('${kd}')">KD ${kd}</button>`;
+  }).join('');
+}
+function setKD(kd){ activeKD = kd; document.getElementById('hargaInfo').innerText = HARGA_KD[kd] || ('Harga KD ' + kd + ' : Cek deskripsi grup'); document.querySelectorAll('.filter button').forEach(b=>b.classList.toggle('active', b.textContent.trim()==='KD '+kd)); render(); }
+function render(){
+  const q = document.getElementById('search').value.toLowerCase();
+  const filtered = allData.filter(d=>d.kd===activeKD && String(d.nick).toLowerCase().includes(q));
+  document.getElementById('count').innerText = `MC Menampilkan ${filtered.length} Member ${activeKD}`;
+  if(filtered.length===0){ document.getElementById('list').innerHTML = `<tr><td colspan="10" style="text-align:center;padding:20px;color:#aaa"> BELUM PASTI KE ${activeKD}</td></tr>`; return; }
+  document.getElementById('list').innerHTML = filtered.map((d,i)=>{
+    return `<tr><td>${i+1}</td><td><b>${d.nick}</b></td><td>${d.food}</td><td>${d.wood}</td><td>${d.stone}</td><td>${d.gold}</td><td>${d.fwsg}</td><td>${d.harga}</td><td>${d.pajak}</td><td><b>${d.total}</b></td></tr>`
+  }).join('');
+}
+load();
+</script>
+  <div class="marquee"><span>SETIAP KD HARGANYA BERBEDA DAN HARGA DAPAT BERUBAH SEWAKTU-WAKTU &nbsp; • &nbsp;KD3455, KD2376, KD1045 masih belum fix buat migrasi kesana..</span></div>
+</body>
+</html>
