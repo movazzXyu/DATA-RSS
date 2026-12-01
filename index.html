@@ -121,7 +121,7 @@ function render(){
   document.getElementById('count').innerText = `MC Menampilkan ${filtered.length} Member ${activeKD}`;
   if(filtered.length===0){ document.getElementById('list').innerHTML = `<tr><td colspan="10" style="text-align:center;padding:20px;color:#aaa"> BELUM PASTI KE ${activeKD}</td></tr>`; return; }
   document.getElementById('list').innerHTML = filtered.map((d,i)=>{
-    return `<tr><td>${i+1}</td><td><b>${d.nick}</b></td><td>${d.food}</td><td>${d.wood}</td><td>${d.stone}</td><td>${d.gold}</td><td>${d.fwsg}</td><td>${d.harga}</td><td>${d.pajak}</td><td><b>${d.total}</b></td></tr>`
+    return `<tr><td>${i+1}</td><td><b>${d.nick}</b></td><td>${d.fwsg-gold}</td><td>${d.fws}</td><td>${d.gold}</td><td>${d.pajak}</td><td>${d.fws}</td><td>${d.gold}</td><td>${d.harga}</td><td><b>${d.harga final}</b></td></tr>`
   }).join('');
 }
 load();
