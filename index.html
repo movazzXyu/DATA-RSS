@@ -25,7 +25,7 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:600px}
 th{background:#ff2d2d;padding:10px;text-align:left;font-family:'Chakra Petch',sans-serif;white-space:nowrap}
 td{padding:10px;border-bottom:1px solid #333;white-space:nowrap}
 .count{font-size:13px;color:#aaa;margin-bottom:10px}
-  .marquee{position:fixed;bottom:0;left:0;right:0;background:#000;color:#fff;overflow:hidden;white-space:nowrap;z-index:999;padding:10px 0;border-top:2px solid #ff2d55;font-size:13px}
+.marquee{position:fixed;bottom:0;left:0;right:0;background:#000;color:#fff;overflow:hidden;white-space:nowrap;z-index:999;padding:10px 0;border-top:2px solid #ff2d55;font-size:13px}
 .marquee span{display:inline-block;padding-left:100%;animation:jalan 25s linear infinite}
 @keyframes jalan{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 </style>
@@ -54,8 +54,6 @@ td{padding:10px;border-bottom:1px solid #333;white-space:nowrap}
 const SHEET_ID = '1AJHGV_WlUhpk29DS5Qt2nD_DH0ose1oY78_j_Hc6I2k';
 const SHEET_NAME = 'Sheet1';
 
-// ============ EDIT HARGA DI SINI AJA BRO ============
-// Ganti tulisan di dalam ' ' sesuai harga per KD lu
 const HARGA_KD = {
   '1092': 'FOOD:50K WOOD:50K STONE:50K GOLD:75K   Harga Setiap 1B',
   '3888': 'FOOD:70K WOOD:70K STONE:80K GOLD:100K  Harga Setiap 1B',
@@ -63,7 +61,6 @@ const HARGA_KD = {
   '2376': 'ZERO',
   '1045': 'ZERO'
 };
-// ==================================================
 
 let allData = [];
 let allKDs = [];
@@ -75,27 +72,27 @@ async function load(){
     const res = await fetch(url);
     const txt = await res.text();
     const json = JSON.parse(txt.substr(47).slice(0,-2));
-    // A=KD B=NICK C=FOOD D=WOOD E=STONE F=GOLD G=FWSG H=HARGA I=PAJAK J=TOTAL
+    // A=KD B=NICK C=FWSG-GOLD D=FWS E=GOLD F=PAJAK G=FWS H=GOLD I=HARGA J=HARGA FINAL
     const rows = json.table.rows;
     allData = [];
     allKDs = [];
     rows.forEach(r=>{
-          const c = r.c;
+      const c = r.c;
       const kd = c[0]?.v ? String(c[0].v).trim() : '';
       if(!kd) return;
       if(!allKDs.includes(kd)) allKDs.push(kd);
       const nick = c[1]?.v || '';
       if(!nick) return;
-            allData.push({
+      allData.push({
         kd, nick,
-        food: c[2]?.v ?? '',
-        wood: c[3]?.v ?? '',
-        stone: c[4]?.v ?? '',
-        gold: c[5]?.v ?? '',
-        fwsg: c[6]?.v ?? '',
-        harga: c[7]?.v ?? '',
-        pajak: c[8]?.v ?? '',
-        total: c[9]?.v ?? ''
+        fwsgGold: c[2]?.v ?? '',
+        fws: c[3]?.v ?? '',
+        gold: c[4]?.v ?? '',
+        pajak: c[5]?.v ?? '',
+        fws2: c[6]?.v ?? '',
+        gold2: c[7]?.v ?? '',
+        harga: c[8]?.v ?? '',
+        hargaFinal: c[9]?.v ?? ''
       });
     });
     buildFilter(); render();
@@ -121,11 +118,11 @@ function render(){
   document.getElementById('count').innerText = `MC Menampilkan ${filtered.length} Member ${activeKD}`;
   if(filtered.length===0){ document.getElementById('list').innerHTML = `<tr><td colspan="10" style="text-align:center;padding:20px;color:#aaa"> BELUM PASTI KE ${activeKD}</td></tr>`; return; }
   document.getElementById('list').innerHTML = filtered.map((d,i)=>{
-    return `<tr><td>${i+1}</td><td><b>${d.nick}</b></td><td>${d.fwsg-gold}</td><td>${d.fws}</td><td>${d.gold}</td><td>${d.pajak}</td><td>${d.fws}</td><td>${d.gold}</td><td>${d.harga}</td><td><b>${d.harga final}</b></td></tr>`
+    return `<tr><td>${i+1}</td><td><b>${d.nick}</b></td><td>${d.fwsgGold}</td><td>${d.fws}</td><td>${d.gold}</td><td>${d.pajak}</td><td>${d.fws2}</td><td>${d.gold2}</td><td>${d.harga}</td><td><b>${d.hargaFinal}</b></td></tr>`
   }).join('');
 }
 load();
 </script>
   <div class="marquee"><span>SETIAP KD HARGANYA BERBEDA DAN HARGA DAPAT BERUBAH SEWAKTU-WAKTU &nbsp; • &nbsp;KD3455, KD2376, KD1045 masih belum fix buat migrasi kesana..</span></div>
 </body>
-</html>
+</html> 
